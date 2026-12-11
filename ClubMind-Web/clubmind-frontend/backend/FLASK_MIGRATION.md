@@ -1,67 +1,61 @@
 # ClubMind Flask 迁移记录
 
-## 当前阶段：应用骨架与健康检查
+## 当前阶段：应用骨架、健康检查与首批只读业务接口
 
-本阶段新增 Flask 应用入口和应用工厂，原有 FastAPI 的 `main.py` 保持不变。两个版本暂时并存，迁移期间不要删除或覆盖旧入口。
+原 FastAPI 的 `main.py` 保持不变。Flask 版本通过独立的 application factory、Blueprint 和 service 模块逐步迁移接口。
 
-### 新增结构
+### 已迁移接口
+
+| Method | Path | 用途 |
+|---|---|---|
+| GET | `/api/health` | 服务与 SQLite 健康检查 |
+| GET | `/api/clubs/<club_id>` | 查询单个社团 |
+| GET | `/api/events?club_id=1` | 查询社团活动 |
+| GET | `/api/members?club_id=1` | 查询社团成员 |
+
+### 当前目录结构
 
 ```text
 backend/
 ├── app.py
-├── main.py                 # 原 FastAPI 入口，暂时保留
+├── main.py
 ├── flask_app/
-│   ├── __init__.py         # Flask application factory
-│   ├── config.py           # .env 与应用配置
-│   ├── database.py         # 请求级 SQLite 连接
-│   └── routes/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── database.py
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── health.py
+│   │   ├── clubs.py
+│   │   ├── events.py
+│   │   └── members.py
+│   └── services/
 │       ├── __init__.py
-│       └── health.py       # GET /api/health
+│       ├── club_service.py
+│       ├── event_service.py
+│       └── member_service.py
 └── tests/
-    └── test_health.py
-```
-
-### 安装依赖
-
-在项目根目录或 backend 目录执行对应 requirements 安装命令。当前阶段保留 FastAPI/Uvicorn 依赖，避免旧服务无法运行；Flask 依赖已追加，待全部接口迁移完成后再清理旧依赖。
-
-### 启动 Flask
-
-在 `ClubMind-Web/clubmind-frontend/backend` 目录执行：
-
-```powershell
-python -m pip install -r requirements.txt
-python app.py
-```
-
-默认监听 `0.0.0.0:8000`。健康检查地址：
-
-```text
-http://127.0.0.1:8000/api/health
+    ├── test_health.py
+    └── test_read_api.py
 ```
 
 ### 运行测试
 
-仍在 backend 目录执行：
+在 backend 目录执行：
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-测试覆盖：正常读取 SQLite 中的社团数量，以及数据库文件缺失时返回 503 且不擅自创建空数据库。
+测试使用临时 SQLite 数据库，不会修改真实的 `data/clubmind.db`。
+
+### API 契约约定
+
+- 保留原 FastAPI 的 URL、HTTP method、查询参数默认值和 JSON 字段。
+- `GET /api/clubs/<club_id>` 未找到社团时返回 HTTP 404 和 `{"detail":"社团不存在"}`。
+- 成员响应保留原有 `interests_json`、`skills_json` 字段，并额外提供解析后的 `interests`、`skills` 数组。
+- 当前只迁移 GET 只读接口；POST/DELETE 写操作待事务管理和请求校验准备好后再迁移。
 
 ### 数据保护
 
-- 原数据库默认路径仍为 `backend/data/clubmind.db`，也可通过 `DATABASE_PATH` 指定。
-- Flask 健康检查只读取数据库，不执行建表、清空或种子数据导入。
-- 请在本地迁移前复制备份 `backend/data/clubmind.db`。
-- 不要把真实 `.env`、API Key 或本地数据库提交到公开仓库。
-- 只有在 Flask 版本完成全部接口验收后，才考虑移除 FastAPI/Uvicorn 依赖。
-
-## 后续迁移顺序
-
-1. 数据库 schema 初始化与数据访问层。
-2. clubs、events、members、records、memories、tasks CRUD。
-3. Agent 对话、待确认操作、会话历史与编排追踪。
-4. 每日晨报调度与 TTS。
-5. 前端联调、回归测试和旧 FastAPI 下线。
+Flask 只读取配置指定的 SQLite 文件。自动化测试使用临时数据库。不要在迁移完成前删除 FastAPI 的 `main.py` 或原数据库备份。
