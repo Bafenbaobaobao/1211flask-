@@ -1,17 +1,13 @@
 """SQLite connection helpers for Flask request contexts."""
 import sqlite3
+from contextlib import contextmanager
 from pathlib import Path
 
 from flask import current_app, g
 
 
 def get_db() -> sqlite3.Connection:
-    """Return one SQLite connection for the current request.
-
-    The migration deliberately does not create an empty database when the
-    configured database file is missing. This protects existing local data
-    and makes a missing database visible instead of silently masking it.
-    """
+    """Return one SQLite connection for the current request."""
     if "db" not in g:
         db_path = current_app.config["DATABASE_PATH"]
         if db_path != ":memory:" and not Path(db_path).is_file():
@@ -23,6 +19,18 @@ def get_db() -> sqlite3.Connection:
         g.db = connection
 
     return g.db
+
+
+@contextmanager
+def transaction():
+    """Commit successful business operations and roll back failed ones."""
+    connection = get_db()
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
 
 
 def close_db(_error: BaseException | None = None) -> None:
