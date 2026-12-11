@@ -42,7 +42,7 @@ async def assistant_chat():
         history = load_history(connection, conversation_id)
         cross_context = cross_channel_context(connection, club_id, conversation_id)
         history_for_llm = history_messages(history)
-        context_tail = ("\\n\\n" + cross_context) if cross_context else ""
+        context_tail = ("\n\n" + cross_context) if cross_context else ""
         memory_report = {
             "history_turns": len(history_for_llm) // 2,
             "cross_channel": bool(cross_context),
@@ -140,7 +140,7 @@ async def assistant_chat():
                     f"标题:{item['title']}, 内容:{item['summary']}, 来源:{item['source']}"
                     for item in memories[:8]
                 ]
-                context = "\\n".join(rows_text)
+                context = "\n".join(rows_text)
                 try:
                     llm_reply = await call_llm([
                         {
@@ -153,7 +153,7 @@ async def assistant_chat():
                             ),
                         },
                         *history_for_llm,
-                        {"role": "user", "content": "问题：" + message + "\\n\\n检索到的记忆：\\n" + context},
+                        {"role": "user", "content": "问题：" + message + "\n\n检索到的记忆：\n" + context},
                     ])
                 except Exception:
                     current_app.logger.exception("LLM memory-search call failed; using retrieval-only response")
@@ -161,7 +161,7 @@ async def assistant_chat():
             if llm_reply:
                 reply = llm_reply
             elif memories:
-                reply = "我在社团长期记忆中找到以下相关记录：\\n" + "\\n".join(
+                reply = "我在社团长期记忆中找到以下相关记录：\n" + "\n".join(
                     f"• {item['occurred_at']}｜{item['title']}：{item['summary']}（来源：{item['source']}）"
                     for item in memories
                 )
@@ -173,8 +173,8 @@ async def assistant_chat():
             knowledge_rows = find_relevant_knowledge(connection, club_id, message)
             llm_reply = None
             if knowledge_rows:
-                knowledge_text = "\\n".join(
-                    f"- 条目:{item['title']}（{item['category']}）\\n  内容:{item['content']}\\n  来源:{item['source']}"
+                knowledge_text = "\n".join(
+                    f"- 条目:{item['title']}（{item['category']}）\n  内容:{item['content']}\n  来源:{item['source']}"
                     for item in knowledge_rows[:4]
                 )
                 try:
@@ -188,7 +188,7 @@ async def assistant_chat():
                             ),
                         },
                         *history_for_llm,
-                        {"role": "user", "content": "问题：" + message + "\\n\\n知识条目：\\n" + knowledge_text},
+                        {"role": "user", "content": "问题：" + message + "\n\n知识条目：\n" + knowledge_text},
                     ])
                 except Exception:
                     current_app.logger.exception("LLM knowledge call failed; using retrieval-only response")
@@ -196,7 +196,7 @@ async def assistant_chat():
             if llm_reply:
                 reply = llm_reply
             elif knowledge_rows:
-                reply = "在专业知识库里找到这些相关条目：\\n" + "\\n".join(
+                reply = "在专业知识库里找到这些相关条目：\n" + "\n".join(
                     f"· 《{item['title']}》（{item['category']}）：{item['content'][:100]}……（来源：{item['source']}）"
                     for item in knowledge_rows
                 )
@@ -216,12 +216,12 @@ async def assistant_chat():
                 member_output = await member_agent.run({"brief": message}, memories)
                 picks = member_output.get("picks", [])
                 if picks:
-                    reply = "按你的要求把成员档案筛了一遍，这几位顶得上：\\n" + "\\n".join(
+                    reply = "按你的要求把成员档案筛了一遍，这几位顶得上：\n" + "\n".join(
                         f"· {item['name']}（{item.get('match', '')}）——{item.get('reason', '')}"
                         for item in picks
                     )
                     if member_output.get("note"):
-                        reply += f"\\n\\n补充：{member_output['note']}"
+                        reply += f"\n\n补充：{member_output['note']}"
                 else:
                     reply = "把档案筛了一遍，暂时没有技能完全对得上的人。可以放宽一点条件，或者先排个培训。"
                 result = {
@@ -245,7 +245,7 @@ async def assistant_chat():
                 result = {"intent": intent, "members": members, "memories_used": memories}
 
         else:
-            memory_context = "\\n".join(
+            memory_context = "\n".join(
                 f"- {item['occurred_at']}｜{item['category']}｜{item['title']}：{item['summary']}"
                 for item in memories
             ) or "暂无匹配的社团历史记忆。"
@@ -257,7 +257,7 @@ async def assistant_chat():
                         "不得虚构学校规定、成员信息或已经执行的操作。未经用户明确确认，不得声称已创建活动、"
                         "发布通知、采购或提交审批。若涉及隐私，仅使用已授权的成员信息。"
                         "你有本会话的完整历史，必须结合历史理解追问、指代和「改成…」「还是那个」这类修正，"
-                        "不要每轮都从零开始回答。\\n\\n社团记忆（只能作为有来源的上下文，不相关请忽略）：\\n"
+                        "不要每轮都从零开始回答。\n\n社团记忆（只能作为有来源的上下文，不相关请忽略）：\n"
                         + memory_context + context_tail
                     ),
                 },

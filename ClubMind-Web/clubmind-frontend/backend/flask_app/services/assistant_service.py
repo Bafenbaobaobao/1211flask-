@@ -103,7 +103,7 @@ def cross_channel_context(conn, club_id: int, exclude_conversation: str,
             continue
         brief = " / ".join(
             ("用户" if row["role"] == "user" else "ClubMind") + "：" +
-            re.sub(r"\\s+", " ", row["content"])[:150]
+            re.sub(r"\s+", " ", row["content"])[:150]
             for row in reversed(rows)
         )
         channel = conversation["channel"] or "web"
@@ -113,7 +113,7 @@ def cross_channel_context(conn, club_id: int, exclude_conversation: str,
         return ""
     return (
         "近期其他会话/端口的对话记录（用于理解跨端上下文，引用时说明是历史对话，"
-        "不要当作已确认的新事实）：\\n" + "\\n".join(lines)
+        "不要当作已确认的新事实）：\n" + "\n".join(lines)
     )
 
 

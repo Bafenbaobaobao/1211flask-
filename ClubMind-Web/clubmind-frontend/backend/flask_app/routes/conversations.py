@@ -33,7 +33,7 @@ def list_conversations():
         result.append({
             **dict(row),
             "message_count": count,
-            "preview": re.sub(r"\\s+", " ", last["content"])[:80] if last else "",
+            "preview": re.sub(r"\s+", " ", last["content"])[:80] if last else "",
         })
     return jsonify(result)
 
