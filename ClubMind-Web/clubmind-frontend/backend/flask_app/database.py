@@ -24,13 +24,22 @@ def get_db() -> sqlite3.Connection:
 @contextmanager
 def transaction():
     """Commit successful business operations and roll back failed ones."""
-    connection = get_db()
+    # Flask async views may run on a different thread from WSGI teardown.
+    # Keep this transaction's connection local and close it on its owner thread.
+    db_path = current_app.config["DATABASE_PATH"]
+    if db_path != ":memory:" and not Path(db_path).is_file():
+        raise FileNotFoundError(f"SQLite database not found: {db_path}")
+    connection = sqlite3.connect(db_path)
     try:
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
         yield connection
         connection.commit()
-    except Exception:
+    except BaseException:
         connection.rollback()
         raise
+    finally:
+        connection.close()
 
 
 def close_db(_error: BaseException | None = None) -> None:
