@@ -7,9 +7,17 @@
   </div>
   <a class="button" href="{{ url_for('lab4_events.publish') }}">发布活动</a>
 </div>
+<form class="activity-search" method="get" action="{{ url_for('lab4_events.index') }}">
+  <div>
+    <label for="activity-query">查找活动</label>
+    <input id="activity-query" name="q" type="search" maxlength="80" value="{{ query }}" placeholder="输入活动名称或社团">
+  </div>
+  <button class="button" type="submit">搜索</button>
+  {% if query %}<a href="{{ url_for('lab4_events.index') }}">清除搜索</a>{% endif %}
+</form>
 <div class="section-heading">
   <h2>活动列表</h2>
-  <span>共 {{ events | length }} 场</span>
+  <span>{% if query %}找到{% else %}共{% endif %} {{ events | length }} 场</span>
 </div>
 <div class="cards">
   {% for event in events %}
@@ -25,7 +33,7 @@
     <a class="button secondary" href="{{ url_for('lab4_events.detail', event_id=event.id) }}">查看详情<span class="sr-only"> · {{ event.title }}</span></a>
   </article>
   {% else %}
-  <p>还没有活动。</p>
+  <p>{% if query %}没有符合「{{ query }}」的活动。{% else %}还没有活动。{% endif %}</p>
   {% endfor %}
 </div>
 {% endblock %}

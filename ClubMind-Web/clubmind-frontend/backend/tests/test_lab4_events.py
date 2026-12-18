@@ -30,6 +30,21 @@ class Lab4EventsTests(unittest.TestCase):
         values.update(changes)
         return self.client.post(f"{self.events_url}/new", data=values)
 
+    def test_search_matches_activity_title_and_club(self):
+        self.publish_event(title="Campus Media Lab", club="采编部")
+        by_title = self.client.get(self.events_url, query_string={"q": " media "})
+        self.assertIn("Campus Media Lab", by_title.text)
+        self.assertNotIn("校园摄影工作坊", by_title.text)
+        by_club = self.client.get(self.events_url, query_string={"q": "摄影社"})
+        self.assertIn("校园摄影工作坊", by_club.text)
+        self.assertNotIn("校园广播开放日", by_club.text)
+
+    def test_search_with_no_matches_offers_reset(self):
+        response = self.client.get(self.events_url, query_string={"q": "没有这场活动"})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("没有符合「没有这场活动」的活动", response.text)
+        self.assertIn(f'href="{self.events_url}">清除搜索', response.text)
+
     def test_invalid_publish_rejects_input_without_writing_json(self):
         response = self.publish_event(title=" ", date="2027-02-31T10:00", capacity="0")
         self.assertEqual(response.status_code, 400)
