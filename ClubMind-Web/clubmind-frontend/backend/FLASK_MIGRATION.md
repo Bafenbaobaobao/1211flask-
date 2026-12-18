@@ -74,3 +74,20 @@ python -m unittest discover -s tests -v
 ### 事务与数据保护
 
 写操作通过 `transaction()` 提交；发生异常时回滚。原 FastAPI 入口和原数据库备份继续保留。
+
+## 实验四：社团活动管理
+
+在 `backend` 目录执行以下命令，用浏览器打开 <http://127.0.0.1:8000/lab4/events>。
+
+```powershell
+python -m pip install -r requirements.txt
+python -m flask --app app run --host 127.0.0.1 --port 8000
+```
+
+实验包含活动列表、发布表单、活动详情和报名表单。活动和报名分别写入
+`instance/lab4/activities.json` 和 `instance/lab4/signups.json`，初始两场活动为虚构数据。
+验收时使用虚构学号，例如 `20260000001`。发布时填写 1 人的名额，可以依次演示成功报名、
+同一学号重复报名和另一学号提交时的满额校验。
+
+本模块用于本地教学演示。JSON 写入采用原子替换，提交时在同一进程内锁定读写。
+启动实验页面只需要 Python 依赖，运行验收用例使用上文的 unittest 命令。

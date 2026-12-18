@@ -1,6 +1,7 @@
 """Persist fictional campus activities in local JSON files."""
 
 import json
+from collections import Counter
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import Lock
@@ -29,18 +30,17 @@ def find_event(event_id):
 
 def _write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(
+    temp = NamedTemporaryFile(
         mode="w", encoding="utf-8", dir=path.parent, delete=False
-    ) as temp:
-        temp_path = Path(temp.name)
-        try:
+    )
+    temp_path = Path(temp.name)
+    try:
+        with temp:
             json.dump(data, temp, ensure_ascii=False, indent=2)
             temp.write("\n")
-            temp.close()
-            temp_path.replace(path)
-        finally:
-            temp.close()
-            temp_path.unlink(missing_ok=True)
+        temp_path.replace(path)
+    finally:
+        temp_path.unlink(missing_ok=True)
 
 
 def publish_event(values):
@@ -60,8 +60,18 @@ def list_signups():
         return []
 
 
+def signup_counts():
+    return Counter(signup["event_id"] for signup in list_signups())
+
+
 def register_signup(event, student_id):
     with WRITE_LOCK:
         signups = list_signups()
+        event_signups = [signup for signup in signups if signup["event_id"] == event["id"]]
+        if any(signup["student_id"] == student_id for signup in event_signups):
+            return "该学号已报名此活动。"
+        if len(event_signups) >= event["capacity"]:
+            return "该活动名额已满。"
         signups.append({"event_id": event["id"], "student_id": student_id})
         _write_json(data_dir() / "signups.json", signups)
+    return None
