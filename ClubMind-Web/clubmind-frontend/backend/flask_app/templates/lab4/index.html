@@ -21,6 +21,7 @@
       <div><dt>时间</dt><dd>{{ event.date | replace('T', ' ') }}</dd></div>
       <div><dt>地点</dt><dd>{{ event.location }}</dd></div>
     </dl>
+    <a class="button secondary" href="{{ url_for('lab4_events.detail', event_id=event.id) }}">查看详情<span class="sr-only"> · {{ event.title }}</span></a>
   </article>
   {% else %}
   <p>还没有活动。</p>

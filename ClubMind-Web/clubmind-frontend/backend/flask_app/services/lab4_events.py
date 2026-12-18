@@ -17,3 +17,7 @@ def list_events():
     path = data_dir() / "activities.json"
     source = path if path.is_file() else SEED_PATH
     return json.loads(source.read_text(encoding="utf-8"))
+
+
+def find_event(event_id):
+    return next((event for event in list_events() if event["id"] == event_id), None)

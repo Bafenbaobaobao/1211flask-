@@ -37,3 +37,9 @@ h1 { font-size: clamp(2rem, 5vw, 3.15rem); line-height: 1.15; margin-bottom: .6r
 .event-meta div { display: grid; grid-template-columns: 3rem 1fr; gap: .5rem; }
 .event-meta dd { margin: 0; }
 footer { padding-block: 0 2rem; font-size: .9rem; }
+.button { display: inline-flex; align-items: center; justify-content: center; padding: .55rem 1rem; border-radius: .5rem; border: 1px solid var(--green); background: var(--green); color: #fff; text-decoration: none; font: inherit; font-weight: 650; cursor: pointer; }
+.button.secondary { background: #fff; color: var(--green); }
+.button:hover { filter: brightness(.92); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; align-items: start; }
+.description { white-space: pre-wrap; }
