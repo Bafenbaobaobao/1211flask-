@@ -53,3 +53,9 @@ footer { padding-block: 0 2rem; font-size: .9rem; }
 .error { color: #98202c; }
 .notice { border-radius: .5rem; padding: .65rem .8rem; background: #e2f4e9; color: #14513e; }
 .notice.error { background: #fce8ea; color: #98202c; }
+
+.activity-search { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.activity-search > div { flex: 1 1 14rem; max-width: 25rem; }
+.activity-search label { display: block; font-weight: 650; margin-bottom: .25rem; }
+.activity-search input { width: 100%; font: inherit; padding: .55rem .7rem; border: 1px solid #859f99; border-radius: .5rem; background: #fff; color: var(--ink); }
+.activity-search > a { padding-block: .55rem; }

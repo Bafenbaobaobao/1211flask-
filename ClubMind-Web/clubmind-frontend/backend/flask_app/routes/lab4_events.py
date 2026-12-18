@@ -14,7 +14,15 @@ lab4_events_bp = Blueprint("lab4_events", __name__, url_prefix="/lab4/events")
 
 @lab4_events_bp.get("")
 def index():
-    return render_template("lab4/index.html", events=list_events(), counts=signup_counts())
+    query = request.args.get("q", "").strip()[:80]
+    events = list_events()
+    if query:
+        keyword = query.casefold()
+        events = [
+            event for event in events
+            if keyword in event["title"].casefold() or keyword in event["club"].casefold()
+        ]
+    return render_template("lab4/index.html", events=events, counts=signup_counts(), query=query)
 
 
 def get_event_or_404(event_id):
