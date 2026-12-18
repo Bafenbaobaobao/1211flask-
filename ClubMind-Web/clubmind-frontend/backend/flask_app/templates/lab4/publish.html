@@ -1,0 +1,29 @@
+{% extends "lab4/base.html" %}
+{% block title %}发布活动{% endblock %}
+{% macro field(name, label, type='text', max_length=none) %}
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ values.get(name, '') }}"
+         required {% if max_length %}maxlength="{{ max_length }}"{% endif %}
+         {% if type == 'number' %}min="1" max="500" step="1"{% endif %}
+         {% if name in errors %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if name in errors %}<p class="error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<p><a href="{{ url_for('lab4_events.index') }}">← 返回活动列表</a></p>
+<div class="page-header"><h1>发布活动</h1></div>
+<form class="card form" method="post">
+  {% if errors %}<p class="notice error" role="alert">发布失败，请修正下面标出的字段。</p>{% endif %}
+  <div class="form-grid">
+    <div>{{ field('title', '活动名称', max_length=80) }}</div>
+    <div>{{ field('club', '社团名称', max_length=60) }}</div>
+    <div>{{ field('date', '日期和时间', 'datetime-local') }}</div>
+    <div>{{ field('capacity', '人数上限', 'number') }}</div>
+  </div>
+  {{ field('location', '活动地点', max_length=100) }}
+  <label for="description">活动介绍</label>
+  <textarea id="description" name="description" rows="5" required maxlength="1000"
+    {% if 'description' in errors %}aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ values.get('description', '') }}</textarea>
+  {% if 'description' in errors %}<p class="error" id="description-error">{{ errors.description }}</p>{% endif %}
+  <button class="button" type="submit">发布活动</button>
+</form>
+{% endblock %}

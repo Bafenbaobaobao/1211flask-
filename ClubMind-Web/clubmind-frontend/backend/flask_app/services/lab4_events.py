@@ -1,11 +1,15 @@
-"""Read fictional campus activities from the lab's JSON data."""
+"""Persist fictional campus activities in local JSON files."""
 
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+from threading import Lock
+from uuid import uuid4
 
 from flask import current_app
 
 SEED_PATH = Path(__file__).resolve().parents[1] / "lab4_seed.json"
+WRITE_LOCK = Lock()
 
 
 def data_dir():
@@ -21,3 +25,28 @@ def list_events():
 
 def find_event(event_id):
     return next((event for event in list_events() if event["id"] == event_id), None)
+
+
+def _write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, delete=False
+    ) as temp:
+        temp_path = Path(temp.name)
+        try:
+            json.dump(data, temp, ensure_ascii=False, indent=2)
+            temp.write("\n")
+            temp.close()
+            temp_path.replace(path)
+        finally:
+            temp.close()
+            temp_path.unlink(missing_ok=True)
+
+
+def publish_event(values):
+    event = {"id": uuid4().hex, **values}
+    with WRITE_LOCK:
+        events = list_events()
+        events.insert(0, event)
+        _write_json(data_dir() / "activities.json", events)
+    return event
