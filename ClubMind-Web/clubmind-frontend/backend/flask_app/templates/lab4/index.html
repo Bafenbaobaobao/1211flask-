@@ -1,0 +1,29 @@
+{% extends "lab4/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>社团活动</h1>
+    <p>查看校园社团发布的活动。</p>
+  </div>
+  {% block list_action %}{% endblock %}
+</div>
+<div class="section-heading">
+  <h2>活动列表</h2>
+  <span>共 {{ events | length }} 场</span>
+</div>
+<div class="cards">
+  {% for event in events %}
+  <article class="card">
+    <p class="club">{{ event.club }}</p>
+    <h3>{{ event.title }}</h3>
+    <p>{{ event.description }}</p>
+    <dl class="event-meta">
+      <div><dt>时间</dt><dd>{{ event.date | replace('T', ' ') }}</dd></div>
+      <div><dt>地点</dt><dd>{{ event.location }}</dd></div>
+    </dl>
+  </article>
+  {% else %}
+  <p>还没有活动。</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "photography-workshop",
+    "title": "校园摄影工作坊",
+    "club": "校园摄影社",
+    "date": "2027-01-09T14:00",
+    "location": "实验楼 302",
+    "capacity": 12,
+    "description": "带上手机或相机，从校园的光线、构图和人物故事开始练习。"
+  },
+  {
+    "id": "campus-radio",
+    "title": "校园广播开放日",
+    "club": "校园广播站",
+    "date": "2027-01-10T10:00",
+    "location": "广播台录音室",
+    "capacity": 8,
+    "description": "参观录音室，体验配音、录制与剪辑，完成一段自己的校园广播。"
+  }
+]

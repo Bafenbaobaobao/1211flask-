@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, "Microsoft YaHei", sans-serif;
+  color: #183030;
+  background: #f3f7f5;
+  line-height: 1.6;
+  --ink: #183030;
+  --muted: #486260;
+  --green: #146451;
+  --line: #d5e1dc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--green); }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #228771;
+  outline-offset: 3px;
+}
+.site-header { background: #fff; border-bottom: 1px solid var(--line); }
+.bar, .page, footer { width: min(100% - 2rem, 64rem); margin-inline: auto; }
+.bar { display: flex; min-height: 4.5rem; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--ink); font-size: 1.15rem; font-weight: 750; }
+.brand span { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: .55rem; background: var(--green); color: #fff; font-size: .75rem; }
+.page { padding-block: 2.5rem; min-height: 68vh; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: clamp(1.3rem, 4vw, 2.6rem); background: #dceee4; border-radius: 1.25rem; margin-bottom: 2rem; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.15rem); line-height: 1.15; margin-bottom: .6rem; }
+.page-header p, .club { margin-bottom: 0; }
+.page-header p, footer, .section-heading span, dt { color: var(--muted); }
+.section-heading { display: flex; align-items: baseline; gap: 1rem; }
+.section-heading h2 { font-size: 1.35rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.card { padding: 1.4rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; overflow-wrap: anywhere; }
+.card h3 { margin: .25rem 0 .7rem; font-size: 1.3rem; }
+.club { color: var(--green); font-weight: 700; }
+.event-meta { display: grid; gap: .35rem; margin-block: 1rem; }
+.event-meta div { display: grid; grid-template-columns: 3rem 1fr; gap: .5rem; }
+.event-meta dd { margin: 0; }
+footer { padding-block: 0 2rem; font-size: .9rem; }
