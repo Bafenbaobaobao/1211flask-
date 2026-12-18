@@ -1,10 +1,11 @@
 """Jinja pages for the ClubMind campus activity lab."""
 
+import re
 from datetime import datetime
 
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from ..services.lab4_events import find_event, list_events, publish_event
+from ..services.lab4_events import find_event, list_events, publish_event, register_signup
 
 lab4_events_bp = Blueprint("lab4_events", __name__, url_prefix="/lab4/events")
 
@@ -14,12 +15,16 @@ def index():
     return render_template("lab4/index.html", events=list_events())
 
 
-@lab4_events_bp.get("/<event_id>")
-def detail(event_id):
+def get_event_or_404(event_id):
     event = find_event(event_id)
     if event is None:
         abort(404)
-    return render_template("lab4/detail.html", event=event)
+    return event
+
+
+@lab4_events_bp.get("/<event_id>")
+def detail(event_id):
+    return render_template("lab4/detail.html", event=get_event_or_404(event_id))
 
 
 @lab4_events_bp.route("/new", methods=["GET", "POST"])
@@ -59,3 +64,18 @@ def publish():
         "capacity": capacity,
     })
     return redirect(url_for("lab4_events.detail", event_id=event["id"]), code=303)
+
+
+@lab4_events_bp.post("/<event_id>/signup")
+def signup(event_id):
+    event = get_event_or_404(event_id)
+    student_id = request.form.get("student_id", "").strip()
+    if not re.fullmatch(r"[0-9]{11}", student_id):
+        return render_template(
+            "lab4/detail.html", event=event, student_id=student_id,
+            error="请输入 11 位数字的学号。",
+        ), 400
+
+    register_signup(event, student_id)
+    flash("报名成功。")
+    return redirect(url_for("lab4_events.detail", event_id=event_id), code=303)

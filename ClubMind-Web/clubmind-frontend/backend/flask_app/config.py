@@ -1,5 +1,6 @@
 """Environment-backed configuration shared by Flask modules."""
 import os
+from secrets import token_hex
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -10,6 +11,7 @@ load_dotenv(BACKEND_DIR / ".env")
 
 
 class Config:
+    SECRET_KEY = os.getenv("SECRET_KEY") or token_hex(32)
     APP_NAME = os.getenv("APP_NAME", "ClubMind AI API")
     DATABASE_PATH = os.getenv(
         "DATABASE_PATH",

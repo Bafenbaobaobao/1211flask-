@@ -18,6 +18,15 @@
       <div><dt>人数</dt><dd>{{ event.capacity }} 人</dd></div>
     </dl>
   </section>
-  {% block registration %}{% endblock %}
+  <form class="card form" method="post" action="{{ url_for('lab4_events.signup', event_id=event.id) }}">
+    <h2>报名活动</h2>
+    {% if error %}<p class="notice error" id="signup-error" role="alert">{{ error }}</p>{% endif %}
+    <label for="student_id">学号（11 位数字）</label>
+    <input id="student_id" name="student_id" type="text" inputmode="numeric"
+           required minlength="11" maxlength="11" pattern="[0-9]{11}" autocomplete="off"
+           value="{{ student_id | default('') }}"
+           {% if error %}aria-describedby="signup-error"{% endif %}>
+    <button class="button" type="submit">确认报名</button>
+  </form>
 </div>
 {% endblock %}

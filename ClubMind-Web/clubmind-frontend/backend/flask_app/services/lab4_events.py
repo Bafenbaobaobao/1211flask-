@@ -50,3 +50,18 @@ def publish_event(values):
         events.insert(0, event)
         _write_json(data_dir() / "activities.json", events)
     return event
+
+
+def list_signups():
+    path = data_dir() / "signups.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+
+
+def register_signup(event, student_id):
+    with WRITE_LOCK:
+        signups = list_signups()
+        signups.append({"event_id": event["id"], "student_id": student_id})
+        _write_json(data_dir() / "signups.json", signups)
