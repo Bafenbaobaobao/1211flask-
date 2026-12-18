@@ -1,0 +1,31 @@
+{% extends "lab4/base.html" %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>社团活动</h1>
+    <p>查看校园社团发布的活动。</p>
+  </div>
+  <a class="button" href="{{ url_for('lab4_events.publish') }}">发布活动</a>
+</div>
+<div class="section-heading">
+  <h2>活动列表</h2>
+  <span>共 {{ events | length }} 场</span>
+</div>
+<div class="cards">
+  {% for event in events %}
+  <article class="card">
+    <p class="club">{{ event.club }}</p>
+    <h3>{{ event.title }}</h3>
+    <p>{{ event.description }}</p>
+    <dl class="event-meta">
+      <div><dt>时间</dt><dd>{{ event.date | replace('T', ' ') }}</dd></div>
+      <div><dt>地点</dt><dd>{{ event.location }}</dd></div>
+      <div><dt>名额</dt><dd>已报 {{ counts[event.id] }} / {{ event.capacity }}{% if counts[event.id] >= event.capacity %} · 已满{% endif %}</dd></div>
+    </dl>
+    <a class="button secondary" href="{{ url_for('lab4_events.detail', event_id=event.id) }}">查看详情<span class="sr-only"> · {{ event.title }}</span></a>
+  </article>
+  {% else %}
+  <p>还没有活动。</p>
+  {% endfor %}
+</div>
+{% endblock %}

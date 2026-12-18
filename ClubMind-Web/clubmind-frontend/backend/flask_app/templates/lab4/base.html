@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}社团活动{% endblock %} · ClubMind</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='lab4/events.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="{{ url_for('lab4_events.index') }}"><span>CM</span> ClubMind</a>
+      <nav aria-label="活动导航">{% block navigation %}<a href="{{ url_for('lab4_events.index') }}">活动列表</a>{% endblock %}</nav>
+    </div>
+  </header>
+  <main class="page">
+    {% for message in get_flashed_messages() %}
+    <p class="notice" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>ClubMind · 中国传媒大学虚构教学场景</footer>
+</body>
+</html>

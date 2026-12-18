@@ -1,0 +1,36 @@
+{% extends "lab4/base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('lab4_events.index') }}">← 返回活动列表</a></p>
+<div class="page-header">
+  <div>
+    <p class="club">{{ event.club }}</p>
+    <h1>{{ event.title }}</h1>
+    <p>{{ event.location }} · {{ event.date | replace('T', ' ') }}</p>
+  </div>
+</div>
+<div class="detail-grid">
+  <section class="card">
+    <h2>活动介绍</h2>
+    <p class="description">{{ event.description }}</p>
+    <dl class="event-meta">
+      <div><dt>主办</dt><dd>{{ event.club }}</dd></div>
+      <div><dt>人数</dt><dd>{{ event.capacity }} 人 · 剩余 {{ remaining }} 个名额</dd></div>
+    </dl>
+  </section>
+  <form class="card form" method="post" action="{{ url_for('lab4_events.signup', event_id=event.id) }}">
+    <h2>报名活动</h2>
+    {% if error %}<p class="notice error" id="signup-error" role="alert">{{ error }}</p>{% endif %}
+    {% if remaining > 0 %}
+    <label for="student_id">学号（11 位数字）</label>
+    <input id="student_id" name="student_id" type="text" inputmode="numeric"
+           required minlength="11" maxlength="11" pattern="[0-9]{11}" autocomplete="off"
+           value="{{ student_id | default('') }}"
+           {% if error %}aria-describedby="signup-error"{% endif %}>
+    <button class="button" type="submit">确认报名</button>
+    {% else %}
+    <p>名额已满。</p>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
